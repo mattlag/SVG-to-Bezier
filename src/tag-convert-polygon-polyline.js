@@ -16,41 +16,26 @@ export function tagConvertPolygonPolyline(tagData) {
 	// log(tagData);
 
 	let bezierPath = [];
-	let initialData = tagData?.attributes?.points;
+	let initialData = tagData?.attributes?.points || '';
 	initialData = sanitizeParameterData(initialData);
 	let data = chunkAndValidateParameters(initialData);
 
 	// log('Polyline or Polygon data, cleaned & formatted:');
 	// log(data);
 
-	let firstX = Number(data[0]) || 0;
-	let firstY = Number(data[1]) || 0;
-	let previousX = Number(data[0]) || 0;
-	let previousY = Number(data[1]) || 0;
+	if (data.length < 4) return [];
 
-	if (data.length > 4) {
-		for (let i = 0; i < data.length; i += 2) {
-			let px = Number(data[i]) || 0;
-			let py = Number(data[i + 1]) || 0;
-			bezierPath.push([
-				{ x: roundAndSanitize(previousX), y: roundAndSanitize(previousY) },
-				false,
-				false,
-				{ x: roundAndSanitize(px), y: roundAndSanitize(py) },
-			]);
-			previousX = px;
-			previousY = py;
-		}
+	const first = { x: roundAndSanitize(data[0]), y: roundAndSanitize(data[1]) };
+	let previous = first;
+	for (let i = 2; i + 1 < data.length; i += 2) {
+		const next = { x: roundAndSanitize(data[i]), y: roundAndSanitize(data[i + 1]) };
+		bezierPath.push([previous, false, false, next]);
+		previous = next;
 	}
 
-	if (tagData.name === 'polygon' && data.length > 2) {
+	if (tagData.name === 'polygon') {
 		// Polygons are closed by default, Polylines are not
-		bezierPath.push([
-			{ x: roundAndSanitize(previousX), y: roundAndSanitize(previousY) },
-			false,
-			false,
-			{ x: roundAndSanitize(firstX), y: roundAndSanitize(firstY) },
-		]);
+		bezierPath.push([previous, false, false, first]);
 	}
 
 	return [bezierPath];
