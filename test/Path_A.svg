@@ -4,4 +4,5 @@
     M 100 50
     A 100 100 0 0 0 250 250
   " stroke="blue" fill="lightgray"/>
+  <path d="M180 50 A-40 -25 0 0 1 260 50" stroke="blue" fill="lightgray"/>
 </svg>

@@ -39,6 +39,9 @@ export function convertArcToCommandToBezier(
 		return [startPoint.x, startPoint.y, endPoint.x, endPoint.y, endPoint.x, endPoint.y];
 	}
 
+	radiusX = Math.abs(radiusX);
+	radiusY = Math.abs(radiusY);
+
 	let rotationRadians = rad(rotationDegrees);
 	largeArcFlag = !!largeArcFlag;
 	sweepFlag = !!sweepFlag;
