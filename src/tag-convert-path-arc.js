@@ -106,9 +106,10 @@ export function convertArcToCommandToBezier(
 	// to accurately convert to a bezier
 	let angleDelta = angleEnd - angleStart;
 	let result = [];
-	let threshold = (Math.PI * 120) / 180;
+	const threshold = Math.PI / 2;
 
-	if (Math.abs(angleDelta) > threshold) {
+	// Allow for rounding so a quarter turn doesn't produce a tiny extra curve.
+	if (Math.abs(angleDelta) > threshold + 1e-7) {
 		let angleEndOld = angleEnd;
 		let endPointXOld = endPoint.x;
 		let endPointYOld = endPoint.y;
