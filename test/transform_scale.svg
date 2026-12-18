@@ -10,4 +10,7 @@
 
   <!-- No scale -->
   <circle cx="150" cy="150" r="10" fill="black" />
+
+  <!-- Tiny coordinates should scale to (10,20), (90,20), (50,80). -->
+  <path transform="scale(10000000)" d="M0.000001 0.000002 L0.000009 0.000002 L0.000005 0.000008 Z"/>
 </svg>
