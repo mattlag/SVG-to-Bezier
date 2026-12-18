@@ -87,11 +87,13 @@ export function convertArcToCommandToBezier(
 
 		center.x = (sign * radiusX * halfHeight) / radiusY + (startPoint.x + endPoint.x) / 2;
 		center.y = (sign * -1 * radiusY * halfWidth) / radiusX + (startPoint.y + endPoint.y) / 2;
-		angleStart = Math.asin((startPoint.y - center.y) / radiusY);
-		angleEnd = Math.asin((endPoint.y - center.y) / radiusY);
 
-		angleStart = startPoint.x < center.x ? Math.PI - angleStart : angleStart;
-		angleEnd = endPoint.x < center.x ? Math.PI - angleEnd : angleEnd;
+		// Normalize the ellipse to a unit circle before measuring each angle.
+		angleStart = Math.atan2(
+			(startPoint.y - center.y) / radiusY,
+			(startPoint.x - center.x) / radiusX
+		);
+		angleEnd = Math.atan2((endPoint.y - center.y) / radiusY, (endPoint.x - center.x) / radiusX);
 
 		let twoPI = Math.PI * 2;
 		if (angleStart < 0) angleStart = twoPI + angleStart;
