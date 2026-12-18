@@ -27,9 +27,7 @@ export function getTransformData(tag) {
 	let validatedArgs;
 	if (tag.attributes?.transform) {
 		// log(`Detected transforms`);
-		temp = tag.attributes.transform.replaceAll(',', ' ');
-		temp = temp.replaceAll('  ', ' ');
-		temp = temp.toLowerCase();
+		temp = tag.attributes.transform.replace(/[\s,]+/g, ' ').toLowerCase();
 		temp = temp.split(')');
 		temp.forEach((value) => {
 			let data = value.split('(');
@@ -55,9 +53,7 @@ export function getTransformData(tag) {
 	*/
 	if (tag.attributes['transform-origin']) {
 		// log(`Detected transform origin`);
-		temp = tag.attributes['transform-origin'];
-		temp = temp.replaceAll(',', ' ');
-		temp = temp.replaceAll('  ', ' ');
+		temp = tag.attributes['transform-origin'].trim().replace(/[\s,]+/g, ' ');
 		validatedArgs = temp.split(' ');
 		validatedArgs = validatedArgs.map((arg) => Number(arg));
 		transforms.push({
@@ -216,8 +212,7 @@ function translateTransformCurve(curve = [], args = []) {
 function scaleTransformCurve(curve = [], args = [], origin = []) {
 	// log(`:: TRANSFORM CURVE :: scale`);
 	const scaleX = args[0];
-	let scaleY = args[1];
-	if (!scaleY) scaleY = scaleX;
+	const scaleY = args[1] ?? scaleX;
 	const resultCurve = [];
 
 	let originX = origin[0] || 0;
