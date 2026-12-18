@@ -6,6 +6,7 @@
 */
 
 import { tagConvertCircleEllipse } from './tag-convert-circle-ellipse.js';
+import { tagConvertLine } from './tag-convert-line.js';
 import { tagConvertPath } from './tag-convert-path.js';
 import { tagConvertPolygonPolyline } from './tag-convert-polygon-polyline.js';
 import { tagConvertRect } from './tag-convert-rect.js';
@@ -48,13 +49,15 @@ function convertTags(tagData, svgDocumentData) {
 	// log(tagData);
 	if (!tagData?.content) return [];
 
-	let resultBezierPaths = [];
+	const resultBezierPaths = [];
 
 	tagData.content.forEach((tag) => {
 		// log(`\n\n\n<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n START TAG ${tag.name}`);
 		// log('tag');
 		// log(tag);
 
+		// XMLtoJSON also returns text and comments as strings.
+		if (typeof tag === 'string') return;
 		let name = tag.name.toLowerCase();
 
 		// Convert use tags to their referenced element
@@ -82,12 +85,12 @@ function convertTags(tagData, svgDocumentData) {
 			if (name === 'g') bezierPaths = convertTags(tag, svgDocumentData);
 			else bezierPaths = convert[name](tag);
 			// log(`converted tag: \n${JSON.stringify(bezierPaths)}`);
-			if (tagTransforms) {
+			if (tagTransforms.length) {
 				// log(`\n\n======= transforming ${tag.name} =======`);
 				bezierPaths = applyTransformData(bezierPaths, tagTransforms);
 			}
 			// log(`transformed tag: \n${JSON.stringify(bezierPaths)}`);
-			resultBezierPaths = resultBezierPaths.concat(bezierPaths);
+			for (const path of bezierPaths) resultBezierPaths.push(path);
 		}
 
 		// log(`>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>\n END TAG ${tag.name}\n\n\n\n`);
@@ -105,6 +108,7 @@ function convertTags(tagData, svgDocumentData) {
 const convert = {
 	circle: tagConvertCircleEllipse,
 	ellipse: tagConvertCircleEllipse,
+	line: tagConvertLine,
 	path: tagConvertPath,
 	glyph: tagConvertPath,
 	polygon: tagConvertPolygonPolyline,

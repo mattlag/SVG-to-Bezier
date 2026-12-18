@@ -95,7 +95,7 @@ returned by this process is as follows:
 [point0, point1, point2, point3]
 ```
 
-or straight lines, which have no point1 or point2
+Straight segments, including `<line>` and each edge of a `<polyline>` or `<polygon>`, have no control points:
 
 ```
 [point0, false, false, point3]
