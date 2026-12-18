@@ -152,6 +152,16 @@ So, overall, a collection of 2 paths, each with 2 Bezier curves, may look like t
 
 Working files are kept in the `/src` folder, and a snapshot of the latest stable release is kept in the `/dist` folder.
 
+Run `npm run build` to copy the files from `src` to `dist/svg-to-bezier`. The build sets the `Version:` header in the distributed `svg-to-bezier.js` from `package.json` without changing the source files.
+
+## Publishing to npm
+
+One-time setup: in the npm package settings, add a [GitHub Actions trusted publisher](https://docs.npmjs.com/trusted-publishers/) for `mattlag/SVG-to-Bezier` with workflow filename `publish.yml`. Leave the environment blank and allow `npm publish`. No npm token is needed.
+
+Commit the version bump and build output, then publish a GitHub Release at that commit with a matching tag (for example, `v2.3.1` for `2.3.1`). The [publish workflow](.github/workflows/publish.yml) skips prereleases, checks the tag, rebuilds from source, and publishes the package defined by `package.json`. Preview the package locally with `npm pack --dry-run` after building.
+
+## Local testing
+
 Run `npm run dev` from the project root, then open [http://127.0.0.1:8080](http://127.0.0.1:8080). This uses Python 3's built-in server (`python` must be on your PATH) and doesn't require `npm install`. Press `Ctrl+C` to stop the server.
 
 There are two test files available:

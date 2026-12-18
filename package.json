@@ -1,6 +1,6 @@
 {
 	"name": "svg-to-bezier",
-	"version": "2.3.0",
+	"version": "2.3.1",
 	"description": "Convert SVG shape tags to their cubic Bézier equivalent",
 	"type": "module",
 	"main": "./dist/svg-to-bezier/svg-to-bezier.js",
@@ -15,6 +15,7 @@
 		"LICENSE"
 	],
 	"scripts": {
+		"build": "node build.js",
 		"dev": "python -m http.server 8080 --bind 127.0.0.1"
 	},
 	"repository": {

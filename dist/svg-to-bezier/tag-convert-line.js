@@ -12,7 +12,7 @@ export function tagConvertLine(tagData) {
 	let x2 = roundAndSanitize(data.x2) || 0;
 	let y2 = roundAndSanitize(data.y2) || 0;
 
-	let bezierPath = [{ x: x1, y: y1 }, false, false, { x: x2, y: y2 }];
+	const line = [{ x: x1, y: y1 }, false, false, { x: x2, y: y2 }];
 
-	return [bezierPath];
+	return [[line]];
 }
