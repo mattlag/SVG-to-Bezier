@@ -2,7 +2,7 @@
 	SVG to Bezier
 	For more details, see: https://github.com/mattlag/SVG-to-Bezier
 	Also, more info on our 'Bezier Data Format' in bezier-data-format.md in this folder
-	Version: 2.3.0
+	Version: 2.x.x
 */
 
 import { tagConvertCircleEllipse } from './tag-convert-circle-ellipse.js';
@@ -257,7 +257,13 @@ export function round(num, dec = false) {
 export function floatSanitize(num) {
 	const stringNum = String(num);
 	if (stringNum.indexOf('00000') > -1 || stringNum.indexOf('99999') > -1) {
-		num = round(num, 5);
+		const value = parseFloat(num);
+		if (Number.isInteger(value)) return value;
+
+		// Try 12 significant digits, but only accept changes within one part in 10^14.
+		const simpler = Number(value.toPrecision(12));
+		const tolerance = Math.abs(value) * 1e-14;
+		if (Math.abs(value - simpler) <= tolerance) return simpler;
 	}
 	return num;
 }

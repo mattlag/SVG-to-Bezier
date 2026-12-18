@@ -174,7 +174,9 @@ Both pages show the original SVG and the canvas side by side. Show the SVG code 
 - **Nonzero** (SVG default) and **Even-odd** fill all parsed paths together in black. **Color by path** uses six random dark hues that stay fixed while inspecting the file. Each path has a 50% transparent fill and a matching opaque outline by default, so overlaps are visible. Endpoints and off-curve handles use the same color as their path's outline.
 - Toggle the outline, endpoints, and off-curve points independently. **Reset rendering** restores the page defaults without changing zoom or pan: color by path with all overlays in the suite, or nonzero fill without overlays in the file tester.
 
-For each of these test tools, they try to make it easy to "visually confirm" or "visually debug" the conversion process. Because SVG is an inherently visual format, there is no way to programmatically run tests on the conversion output. Somebody has to just see the results and confirm it's as expected.
+The suite automatically checks each nonempty `<path d="...">` against the browser. It rebuilds the converted curves as `M`, `L`, and `C` commands, then compares total lengths and positions at 21 evenly spaced fractions of each path's length. A difference greater than 0.1 SVG units in either measurement flags the file for review without hiding its previews. Each file shows the largest differences across its paths. The header counts files, not individual paths.
+
+These are sampled checks of local path data only. Files without path data are skipped. Use the previews to inspect transforms, other shapes, fills, strokes, and differences between sample points.
 
 The set of test .svg files is (hopefully) a complete set of everything SVG can draw... whenever we add features or fix a bug, we also add a test file. But, since SVG is large and complex, there is a chance we missed some strange edge case.
 

@@ -179,6 +179,7 @@ export function createViewer(root, name = '') {
 		image.src = URL.createObjectURL(blob);
 		image.hidden = false;
 		setScene(geometry, viewport);
+		return geometry ? svg : null;
 	}
 
 	image.onerror = () => {

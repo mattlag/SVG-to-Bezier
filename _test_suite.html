@@ -6,12 +6,16 @@
 		<title>SVG to Bezier - Test Suite</title>
 		<link rel="stylesheet" href="./test/test-viewer.css?v=2" />
 		<script type="module">
-			import { createViewer } from './test/test-viewer.js?v=2';
+			import { createViewer } from './test/test-viewer.js?v=3';
+			import { comparePathData } from './test/path-comparison.js';
 			import { testFiles, enabledTestCategories } from './test/test_files.js';
 
 			const target = document.getElementById('target');
 			const files = testFiles.filter(({ category }) => enabledTestCategories[category]);
-			document.getElementById('file-count').textContent = `${files.length} test files`;
+			const fileCount = document.getElementById('file-count');
+			const counts = { passed: 0, review: 0, skipped: 0, errors: 0 };
+			let completed = 0;
+			fileCount.textContent = `${files.length} test files`;
 
 			let currentCategory;
 			for (const { name, category } of files) {
@@ -24,19 +28,47 @@
 
 				const row = document.createElement('article');
 				target.append(row);
-				loadExample(name, createViewer(row, name));
+				const viewer = createViewer(row, name);
+				const result = document.createElement('small');
+				row.querySelector('header').after(result);
+				loadExample(name, viewer, result).then((status) => {
+					counts[status]++;
+					completed++;
+					fileCount.textContent =
+						`${completed}/${files.length} files · Passed: ${counts.passed}` +
+						` · Needs review: ${counts.review} · Skipped: ${counts.skipped} · Errors: ${counts.errors}`;
+				});
 			}
 
-			async function loadExample(name, { source, convert, error }) {
+			async function loadExample(name, { source, convert, error }, result) {
 				try {
 					const response = await fetch(`./test/${name}.svg`);
 					if (!response.ok) throw new Error(`HTTP ${response.status}`);
 					source.value = await response.text();
 				} catch (err) {
 					error.textContent = `Could not load ${name}.svg: ${err.message}`;
-					return;
+					return 'errors';
 				}
-				convert();
+				const svg = convert();
+				if (!svg) return 'errors';
+
+				result.textContent = 'Checking path data…';
+				try {
+					const { count, passed, maxLengthDifference, maxOffset } = await comparePathData(svg);
+					if (!count) {
+						result.textContent = 'Skipped: no path data';
+						return 'skipped';
+					}
+					result.textContent =
+						`Path check: ${passed ? 'Passed' : 'Needs review'} · ${count} checked` +
+						` · Max length difference: ${maxLengthDifference.toPrecision(3)}` +
+						` · Max position offset: ${maxOffset.toPrecision(3)}`;
+					return passed ? 'passed' : 'review';
+				} catch (err) {
+					result.textContent = `Could not compare paths: ${err.message}`;
+					console.error(name, err);
+					return 'errors';
+				}
 			}
 		</script>
 	</head>
@@ -45,6 +77,7 @@
 			<h1>SVG to Bezier - test suite</h1>
 			<div class="header-info">
 				<span id="file-count"></span>
+				<small>Path data only: length and 21 positions, within 0.1 SVG units before transforms.</small>
 				<small>Scroll over a canvas to zoom, drag to pan.</small>
 			</div>
 		</header>
