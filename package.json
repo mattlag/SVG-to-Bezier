@@ -15,7 +15,7 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"dev": "http-server -o ./"
+		"dev": "python -m http.server 8080 --bind 127.0.0.1"
 	},
 	"repository": {
 		"type": "git",
@@ -38,7 +38,6 @@
 	},
 	"homepage": "https://github.com/mattlag/SVG-to-Bezier#readme",
 	"devDependencies": {
-		"http-server": "^14.1.1",
 		"prettier": "^3.7.4"
 	},
 	"engines": {

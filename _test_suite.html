@@ -2,159 +2,65 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>SVG to Bezier - Test Suite</title>
+		<link rel="stylesheet" href="./test/test-viewer.css?v=2" />
 		<script type="module">
-			import { SVGtoBezier } from './src/svg-to-bezier.js';
-			import { drawBeziersToCanvas } from './test/canvas-drawing.js';
+			import { createViewer } from './test/test-viewer.js?v=2';
 			import { testFiles, enabledTestCategories } from './test/test_files.js';
 
-			let fileContent = {};
+			const target = document.getElementById('target');
+			const files = testFiles.filter(({ category }) => enabledTestCategories[category]);
+			document.getElementById('file-count').textContent = `${files.length} test files`;
 
-			// Add event listener for checkbox to trigger redraw
-			window.addEventListener('load', () => {
-				document.getElementById('show-path-points')?.addEventListener('change', () => {
-					redrawAllCanvases();
-				});
-			});
+			let currentCategory;
+			for (const { name, category } of files) {
+				if (category !== currentCategory) {
+					const heading = document.createElement('h2');
+					heading.textContent = category;
+					target.append(heading);
+					currentCategory = category;
+				}
 
-			document.addEventListener('DOMContentLoaded', () => {
-				let target = document.getElementById('target');
-				let currentCategory = false;
-				testFiles.forEach((fileData) => {
-					if (enabledTestCategories[fileData.category]) {
-						if (currentCategory !== fileData.category) {
-							currentCategory = fileData.category;
-							target.innerHTML += `<h2>${currentCategory}</h2>`;
-						}
-						let fileName = fileData.name;
-						console.log(`File ${fileName}`);
-						target.innerHTML += `
-						<h3>${fileName}</h3>
-							<object 
-								id="pre-img-${fileName}" 
-								data="./test/${fileName}.svg"
-								type="image/svg+xml"></object>
-							<textarea id="pre-src-${fileName}"></textarea>
-							<canvas id="post-img-${fileName}" class="post-img" height="300" height="300"></canvas>
-							<textarea id="post-src-${fileName}"></textarea>
-						`;
-					}
-				});
+				const row = document.createElement('article');
+				target.append(row);
+				loadExample(name, createViewer(row, name));
+			}
 
-				testFiles.forEach((fileData) => {
-					if (enabledTestCategories[fileData.category]) {
-						let fileName = fileData.name;
-						console.log(`...loading ${fileName}`);
-						document.getElementById(`pre-img-${fileName}`).addEventListener(
-							'load',
-							function () {
-								console.log(`\n\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n${fileName}`);
-								console.log(this.contentDocument);
-								if (this.contentDocument) {
-									let preSource = this.contentDocument.children[0].outerHTML;
-									document.getElementById(`pre-src-${fileName}`).innerHTML = preSource;
-									fileContent[fileName] = preSource;
-									let bezierPaths = SVGtoBezier(preSource);
-
-									let codeOutput = JSON.stringify(bezierPaths);
-									codeOutput = codeOutput.replaceAll('],', '],\n');
-									codeOutput = codeOutput.replaceAll('[[[', '[[\n[');
-									codeOutput = codeOutput.replaceAll('[[', '[\n[');
-									codeOutput = codeOutput.replaceAll(']]]', ']\n]]');
-									codeOutput = codeOutput.replaceAll(']]', ']\n]');
-									document.getElementById(`post-src-${fileName}`).innerHTML = codeOutput;
-
-									console.log(`DRAWING ${bezierPaths.length} PATHS for ${fileName}`);
-									console.log(bezierPaths);
-									const showPoints = document.getElementById('show-path-points')?.checked ?? true;
-									drawBeziersToCanvas(
-										bezierPaths,
-										document.getElementById(`post-img-${fileName}`).getContext('2d'),
-										showPoints,
-									);
-								} else {
-									let message = 'Only works on a server, something like `npx http-server`';
-									document.getElementById('target').innerHTML = message;
-									console.error(message);
-								}
-								console.log(`${fileName}\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n\n\n`);
-							},
-							false,
-						);
-					}
-				});
-			});
-
-			function redrawAllCanvases() {
-				Object.keys(fileContent).forEach((fileName) => {
-					let svgData = fileContent[fileName];
-					let bezierPaths = SVGtoBezier(svgData);
-					const showPoints = document.getElementById('show-path-points')?.checked ?? true;
-					drawBeziersToCanvas(
-						bezierPaths,
-						document.getElementById(`post-img-${fileName}`).getContext('2d'),
-						showPoints,
-					);
-				});
+			async function loadExample(name, { source, convert, error }) {
+				try {
+					const response = await fetch(`./test/${name}.svg`);
+					if (!response.ok) throw new Error(`HTTP ${response.status}`);
+					source.value = await response.text();
+				} catch (err) {
+					error.textContent = `Could not load ${name}.svg: ${err.message}`;
+					return;
+				}
+				convert();
 			}
 		</script>
-		<style>
-			* {
-				margin: 0;
-				padding: 0;
-				box-sizing: border-box;
-				font-weight: normal;
-				font-family: sans-serif;
-			}
-
-			body {
-				padding: 20px;
-			}
-
-			h1,
-			h2,
-			h3 {
-				grid-column: span 2;
-			}
-
-			h2 {
-				border-bottom: 1px solid lightgray;
-				margin-top: 40px;
-			}
-
-			#target {
-				display: grid;
-				grid-template-columns: 300px 800px;
-				gap: 20px;
-			}
-
-			object,
-			canvas {
-				border: 1px solid slategray;
-				grid-column: 1;
-				min-height: 300px;
-				min-width: 300px;
-			}
-
-			textarea {
-				grid-column: 2;
-				height: 302px;
-				width: 800px;
-				font-family: 'Cascadia Code', Consolas, monospace;
-				font-size: 14px;
-			}
-
-			circle {
-				stroke-width: 4;
-				stroke: limegreen;
-				fill: rgba(0, 0, 0, 0.2);
-			}
-		</style>
 	</head>
-	<body>
-		<h1>SVG to Bezier - test suite</h1>
-		<label><input type="checkbox" id="show-path-points" checked /> Show path points</label>
-
-		<div id="target"></div>
+	<body class="suite">
+		<header>
+			<h1>SVG to Bezier - test suite</h1>
+			<div class="header-info">
+				<span id="file-count"></span>
+				<small>Scroll over a canvas to zoom, drag to pan.</small>
+			</div>
+		</header>
+		<fieldset>
+			<legend>All previews</legend>
+			<label>
+				Zoom all
+				<select id="preview-zoom">
+					<option value="0.5">0.5×</option>
+					<option value="1">1×</option>
+					<option value="1.5">1.5×</option>
+					<option value="2" selected>2×</option>
+					<option value="3">3×</option>
+				</select>
+			</label>
+		</fieldset>
+		<main id="target"></main>
 	</body>
 </html>

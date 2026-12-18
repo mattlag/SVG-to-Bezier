@@ -54,6 +54,7 @@ export const testFiles = [
 	{ category: 'Inkscape Examples', name: 'inkscape_D' },
 	{ category: 'Inkscape Examples', name: 'inkscape_F' },
 	{ category: 'Inkscape Examples', name: 'inkscape_P' },
+	{ category: 'Inkscape Examples', name: 'inkscape_very_complex' },
 	{ category: 'Single Transform', name: 'transform_matrix' },
 	{ category: 'Single Transform', name: 'transform_translate' },
 	{ category: 'Single Transform', name: 'transform_scale' },

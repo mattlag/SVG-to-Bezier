@@ -1,0 +1,151 @@
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100dvh - 16px);
+	background: #f0f0f0;
+	font-family: sans-serif;
+}
+
+header,
+fieldset,
+.code {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.header-info {
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+	text-align: right;
+}
+
+.header-info input {
+	field-sizing: content;
+	max-width: 100%;
+}
+
+.header-info small {
+	color: #555;
+	font-style: italic;
+}
+
+main {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+.comparison {
+	flex: 1;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+	grid-auto-rows: auto 1fr;
+	column-gap: 12px;
+}
+
+section {
+	display: grid;
+	grid-row: span 2;
+	grid-template-rows: subgrid;
+}
+
+.preview {
+	position: relative;
+	min-height: 280px;
+	border: 1px solid lightgray;
+	background: white;
+}
+
+img,
+canvas {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	background: white;
+}
+
+button {
+	background: #fff;
+	border-radius: 4px;
+}
+
+canvas {
+	cursor: grab;
+	touch-action: none;
+}
+
+canvas:active {
+	cursor: grabbing;
+}
+
+textarea {
+	flex: 1 1 320px;
+	min-width: 0;
+	height: 25vh;
+}
+
+[role='alert']:empty {
+	display: none;
+}
+
+.suite fieldset {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: inherit;
+}
+
+.suite legend {
+	background: inherit;
+}
+
+.suite h2 {
+	border-bottom: 1px solid lightgray;
+}
+
+article {
+	--preview-width: 300px;
+	--preview-ratio: 1;
+	--column-width: calc(var(--preview-width) * var(--preview-zoom));
+	margin-bottom: 20px;
+}
+
+article > header {
+	max-width: calc(2 * var(--column-width) + 12px);
+}
+
+article .comparison {
+	grid-template-columns: repeat(auto-fit, min(100%, var(--column-width)));
+}
+
+article .preview {
+	min-height: 0;
+	width: 100%;
+	aspect-ratio: var(--preview-ratio);
+	border: none;
+	outline: 1px solid lightgray;
+}
+
+article img {
+	box-sizing: border-box;
+	padding: 20px;
+}
+
+article h3 {
+	overflow-wrap: anywhere;
+	margin: 0;
+}
+
+article h4 {
+	margin: 12px 0;
+}
+
+article .zoom {
+	margin-left: auto;
+}

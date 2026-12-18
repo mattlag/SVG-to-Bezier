@@ -2,166 +2,63 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>SVG to Bezier - File Tester</title>
+		<link rel="stylesheet" href="./test/test-viewer.css" />
 		<script type="module">
-			import { SVGtoBezier } from './src/svg-to-bezier.js';
-			import { drawBeziersToCanvas } from './test/canvas-drawing.js';
+			import { createViewer } from './test/test-viewer.js';
 
-			let currentBezierPaths = [];
+			const file = document.getElementById('file');
+			const { source, convert, error } = createViewer(document.querySelector('main'));
 
-			// Add event listener for checkbox to trigger redraw
-			document.addEventListener('DOMContentLoaded', () => {
-				document.getElementById('show-path-points').addEventListener('change', () => {
-					redrawCanvas();
-				});
-			});
-
-			document.body.addEventListener('dragenter', handleDragEnter);
-			document.body.addEventListener('dragover', cancelDefaultEventActions);
-			document.body.addEventListener('drop', handleDrop);
-			document.body.addEventListener('dragleave', handleDragLeave);
-
-			function handleDragEnter() {
-				document.getElementById('input-code').innerHTML = 'Drop it!';
+			async function readFile(input) {
+				try {
+					source.value = await input.text();
+				} catch (err) {
+					error.textContent = `Could not read ${input.name}: ${err.message}`;
+					return;
+				}
+				convert();
 			}
 
-			function handleDragLeave() {
-				document.getElementById('input-code').innerHTML = 'Paste code, or drop a file here';
-			}
-
-			document.getElementById('input-code').addEventListener('dragenter', handleDragEnter);
-			document.getElementById('input-code').addEventListener('paste', handleCodePaste);
-			document.getElementById('input-code').addEventListener('change', handleCodePaste);
-
-			function cancelDefaultEventActions(event) {
+			file.onchange = () => {
+				if (file.files.length) readFile(file.files[0]);
+			};
+			document.ondragover = (event) => event.preventDefault();
+			document.ondrop = (event) => {
 				event.preventDefault();
-				event.stopPropagation();
-				return false;
-			}
-
-			function handleDrop(event) {
-				console.log('Handle Drop');
-				cancelDefaultEventActions(event);
-				const filesData = event.dataTransfer;
-				console.log(filesData);
-				const file = filesData.files[0];
-				console.log(file);
-				const reader = new FileReader();
-				reader.onload = handleFileRead;
-				reader.readAsText(file);
-			}
-
-			function handleFileRead() {
-				console.log('File Reader Onload');
-				// console.log(this.result);
-				let svgData = this.result;
-				// console.log(svgData);
-				currentBezierPaths = SVGtoBezier(svgData);
-				console.log(currentBezierPaths);
-
-				document.getElementById('input-code').innerHTML = svgData;
-				document.getElementById('input-svg').innerHTML = svgData;
-				redrawCanvas(currentBezierPaths);
-
-				const showPoints = document.getElementById('show-path-points')?.checked ?? true;
-				let canvas = document.getElementById('output-canvas');
-				drawBeziersToCanvas(currentBezierPaths, canvas.getContext('2d'), showPoints);
-				let output = JSON.stringify(currentBezierPaths);
-				output = output.replaceAll('],', '],\n');
-				output = output.replaceAll(']]]', ']\n]]');
-				output = output.replaceAll('[[', '[[\n');
-				document.getElementById(`output-code`).innerHTML = output;
-			}
-
-			function handleCodePaste(event) {
-				// let svgData = document.getElementById('input-code').innerHTML;
-				let svgData = event.target.value;
-				console.log(svgData);
-				currentBezierPaths = SVGtoBezier(svgData);
-				console.log(currentBezierPaths);
-
-				document.getElementById('input-svg').innerHTML = svgData;
-
-				redrawCanvas(currentBezierPaths);
-				let output = JSON.stringify(currentBezierPaths);
-				output = output.replaceAll('],', '],\n');
-				output = output.replaceAll(']]]', ']\n]]');
-				output = output.replaceAll('[[', '[[\n');
-				document.getElementById(`output-code`).innerHTML = output;
-			}
-
-			function redrawCanvas() {
-				let clientRects = document.getElementById('input-svg').getClientRects()[0];
-				let canvas = document.getElementById('output-canvas');
-				canvas.width = clientRects.width;
-				canvas.height = clientRects.height;
-				canvas.style.width = `${clientRects.width}px`;
-				canvas.style.height = `${clientRects.height}px`;
-
-				const showPoints = document.getElementById('show-path-points')?.checked ?? true;
-				drawBeziersToCanvas(currentBezierPaths, canvas.getContext('2d'), showPoints);
-			}
+				if (event.dataTransfer.files.length) {
+					file.files = event.dataTransfer.files;
+					readFile(file.files[0]);
+				}
+			};
+			document.onpaste = (event) => {
+				if (event.target === source) return;
+				const text = event.clipboardData.getData('text/plain');
+				if (!text) return;
+				event.preventDefault();
+				source.value = text;
+				source.dispatchEvent(new Event('input'));
+			};
+			source.oninput = () => {
+				file.value = '';
+				convert();
+			};
 		</script>
-		<style>
-			* {
-				margin: 0;
-				padding: 0;
-				box-sizing: border-box;
-				font-weight: normal;
-				font-family: sans-serif;
-			}
-
-			html,
-			body {
-				height: 100%;
-			}
-
-			body {
-				padding: 20px;
-				display: grid;
-				row-gap: 20px;
-				column-gap: 20px;
-				grid-template-columns: 1fr 1fr;
-				grid-template-rows: min-content min-content min-content 1fr 1fr;
-			}
-
-			h1,
-			label {
-				grid-column: span 2;
-			}
-
-			h3 {
-				max-height: 40px;
-			}
-
-			textarea {
-				height: 300px;
-				font-family: 'Cascadia Code', Consolas, monospace;
-				font-size: 14px;
-			}
-
-			#input-svg,
-			#output-canvas,
-			textarea {
-				width: 100%;
-				height: 100%;
-				border: 1px solid lightgray;
-			}
-
-			#input-svg svg {
-				width: 100%;
-				height: 100%;
-			}
-		</style>
 	</head>
 	<body>
-		<h1>SVG to Bezier - file tester</h1>
-		<label><input type="checkbox" id="show-path-points" checked /> Show path points</label>
-		<h3>input</h3>
-		<h3>output</h3>
-		<textarea id="input-code">Paste code, or drop a file here</textarea>
-		<textarea id="output-code"></textarea>
-		<div id="input-svg"></div>
-		<canvas id="output-canvas"></canvas>
+		<header>
+			<h1>SVG to Bezier - file tester</h1>
+			<div class="header-info">
+				<input id="file" type="file" accept=".svg,image/svg+xml" aria-label="Open SVG" />
+				<small>Drop a file or paste SVG code anywhere.</small>
+			</div>
+		</header>
+		<fieldset>
+			<legend>Canvas output</legend>
+			<span class="zoom"></span>
+			<span>Scroll to zoom, drag to pan.</span>
+		</fieldset>
+		<main></main>
 	</body>
 </html>

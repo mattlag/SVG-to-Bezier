@@ -152,14 +152,17 @@ So, overall, a collection of 2 paths, each with 2 Bezier curves, may look like t
 
 Working files are kept in the `/src` folder, and a snapshot of the latest stable release is kept in the `/dist` folder.
 
-Another large part of this library is the test suite. If you run a simple web server (something like `npx run http-server`) from the root directory, there are two test files available:
+Run `npm run dev` from the project root, then open [http://127.0.0.1:8080](http://127.0.0.1:8080). This uses Python 3's built-in server (`python` must be on your PATH) and doesn't require `npm install`. Press `Ctrl+C` to stop the server.
 
-- `_test_file.html` allows you to drag+drop a .svg file, run the conversion, and the results are shown both as code and visually on a Canvas.
-- `_test_suite.html` runs a huge collection of sample .svg files through the conversion. The output shows:
-  - The original svg visually
-  - The original svg as code
-  - The converted Bezier Format drawn to a canvas
-  - The converted Bezier Format as JSON code
+There are two test files available:
+
+- `_test_file.html` compares a dropped or selected SVG file (or pasted SVG code) with the parsed curves on a canvas.
+- `_test_suite.html` runs all enabled examples in `test/test_files.js`, grouped by category. **Zoom all** sizes both previews from the SVG dimensions, falling back to the `viewBox` size or 300 × 300. The default 2× makes a 300 × 300 example 600 × 600 with 20px of internal padding. Changing this setting refits every canvas. Each file also has independent zoom, pan, and code panels.
+
+Both pages show the original SVG and the canvas side by side. Show the SVG code and Bezier JSON independently. Scroll over a canvas to zoom, drag to pan, or use **Fit** and **1:1** (one CSS pixel per SVG unit).
+
+- **Nonzero** (SVG default) and **Even-odd** fill all parsed paths together in black. **Color by path** uses six random dark hues that stay fixed while inspecting the file. Each path has a 50% transparent fill and a matching opaque outline by default, so overlaps are visible. Endpoints and off-curve handles use the same color as their path's outline.
+- Toggle the outline, endpoints, and off-curve points independently. **Reset rendering** restores the page defaults without changing zoom or pan: color by path with all overlays in the suite, or nonzero fill without overlays in the file tester.
 
 For each of these test tools, they try to make it easy to "visually confirm" or "visually debug" the conversion process. Because SVG is an inherently visual format, there is no way to programmatically run tests on the conversion output. Somebody has to just see the results and confirm it's as expected.
 
