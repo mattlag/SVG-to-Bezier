@@ -7,4 +7,5 @@
   50,150
   150,50 
 " stroke="blue" fill="lightgray"/>
+  <path d="M20 30 C40 0 80 0 100 30 T220 30" stroke="blue" fill="none"/>
 </svg>

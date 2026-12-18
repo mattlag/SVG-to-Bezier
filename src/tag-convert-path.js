@@ -520,18 +520,16 @@ function convertSmoothBeziers(commands) {
 	let currentPoint = { x: 0, y: 0 };
 	let previousHandle = { x: 0, y: 0 };
 	let smoothHandle = { x: 0, y: 0 };
-	let previousResult;
 
 	commands.forEach((command) => {
 		if (command.type === 'S' || command.type === 'T') {
-			previousResult = result.length > 1 ? result.at(-1) : false;
+			const previousResult = result.at(-1);
 
-			// This allows for using a smooth cubic after a quadratic,
-			// or a smooth quadratic after a cubic... which may not be standard
-			if (previousResult && previousResult.type === 'C') {
+			// Reflect only a handle from the same curve family.
+			if (command.type === 'S' && previousResult?.type === 'C') {
 				previousHandle.x = previousResult.parameters[2];
 				previousHandle.y = previousResult.parameters[3];
-			} else if (previousResult && previousResult.type === 'Q') {
+			} else if (command.type === 'T' && previousResult?.type === 'Q') {
 				previousHandle.x = previousResult.parameters[0];
 				previousHandle.y = previousResult.parameters[1];
 			} else {
