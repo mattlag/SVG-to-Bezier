@@ -80,6 +80,10 @@ function convertCommandsToBezierPaths(commands) {
 		params.forEach((param, i) => (params[i] = roundAndSanitize(param)));
 
 		if (command.type === 'M') {
+			if (currentPath.length) {
+				bezierPaths.push(currentPath);
+				currentPath = [];
+			}
 			currentX = params[0];
 			currentY = params[1];
 		}
@@ -183,7 +187,7 @@ function convertToAbsolute(commands) {
 	let newCommand = {};
 	let currentPoint = { x: 0, y: 0 };
 	let newPoint = { x: 0, y: 0 };
-	firstPoint = {};
+	let firstPoint = { x: 0, y: 0 };
 
 	commands.forEach((command) => {
 		// log(`Command: ${command.type}`);
@@ -203,10 +207,7 @@ function convertToAbsolute(commands) {
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.x = newPoint.x;
 				currentPoint.y = newPoint.y;
-				if (command.type === 'm') {
-					// if a chained m command, firstPoint is the first entry
-					setFirstPoint(newPoint);
-				}
+				if (command.type === 'm' && i === 0) firstPoint = { ...newPoint };
 			}
 
 			result.push(newCommand);
@@ -221,7 +222,6 @@ function convertToAbsolute(commands) {
 				newPoint.x = command.parameters[i] + currentPoint.x;
 				newCommand.parameters.push(newPoint.x);
 				currentPoint.x = newPoint.x;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
@@ -236,7 +236,6 @@ function convertToAbsolute(commands) {
 				newPoint.y = command.parameters[i] + currentPoint.y;
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.y = newPoint.y;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
@@ -258,7 +257,6 @@ function convertToAbsolute(commands) {
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.x = newPoint.x;
 				currentPoint.y = newPoint.y;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
@@ -278,7 +276,6 @@ function convertToAbsolute(commands) {
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.x = newPoint.x;
 				currentPoint.y = newPoint.y;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
@@ -298,7 +295,6 @@ function convertToAbsolute(commands) {
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.x = newPoint.x;
 				currentPoint.y = newPoint.y;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
@@ -316,7 +312,6 @@ function convertToAbsolute(commands) {
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.x = newPoint.x;
 				currentPoint.y = newPoint.y;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
@@ -339,27 +334,20 @@ function convertToAbsolute(commands) {
 				newCommand.parameters.push(newPoint.y);
 				currentPoint.x = newPoint.x;
 				currentPoint.y = newPoint.y;
-				setFirstPoint(newPoint);
 			}
 
 			result.push(newCommand);
 		} else if (command.type === 'z' || command.type === 'Z') {
-			// End path
-			currentPoint = { x: firstPoint.x, y: firstPoint.y };
-			// log(`END OF PATH Z: Setting current point to first point`);
-			// log(`firstPoint: ${firstPoint.x}, ${firstPoint.y}`);
-			// log(`currentPoint: ${currentPoint.x}, ${currentPoint.y}`);
-			firstPoint = false;
-			result.push({ type: 'Z' });
+			// Later conversion passes also need to know where the pen landed.
+			currentPoint = { ...firstPoint };
+			result.push({ type: 'Z', endPoint: firstPoint });
 		} else {
 			// command is absolute, push it after updating currentPoint
 			if (command.type === 'M') {
 				// If a chained M command, firstPoint is the first entry
-				currentPoint.x = command.parameters[0];
-				currentPoint.y = command.parameters[1];
+				firstPoint = { x: command.parameters[0], y: command.parameters[1] };
 			}
 			result.push(command);
-			setFirstPoint(currentPoint);
 			currentPoint = getNewEndPoint(currentPoint, command);
 		}
 	});
@@ -374,8 +362,7 @@ function splitChainParameters(commands) {
 		if (command.type) {
 			switch (command.type) {
 				case 'Z':
-				case 'z':
-					result.push({ type: 'Z' });
+					result.push(command);
 					break;
 
 				case 'H':
@@ -623,16 +610,28 @@ function convertArcs(commands) {
 	commands.forEach((command) => {
 		if (command.type === 'A') {
 			for (let p = 0; p < command.parameters.length; p += 7) {
+				const radiusX = command.parameters[p];
+				const radiusY = command.parameters[p + 1];
+				const endX = command.parameters[p + 5];
+				const endY = command.parameters[p + 6];
+
+				// Keep zero-length lines: round and square stroke caps can make them visible.
+				if (!radiusX || !radiusY || (currentPoint.x === endX && currentPoint.y === endY)) {
+					result.push({ type: 'L', parameters: [endX, endY] });
+					currentPoint = { x: endX, y: endY };
+					continue;
+				}
+
 				convertedBeziers = convertArcToCommandToBezier(
 					currentPoint.x,
 					currentPoint.y,
-					command.parameters[p + 0],
-					command.parameters[p + 1],
+					radiusX,
+					radiusY,
 					command.parameters[p + 2],
 					command.parameters[p + 3],
 					command.parameters[p + 4],
-					command.parameters[p + 5],
-					command.parameters[p + 6],
+					endX,
+					endY,
 					false
 				);
 
@@ -670,17 +669,6 @@ function convertArcs(commands) {
 /*
  * Helper Functions
  */
-let firstPoint = {};
-function setFirstPoint(point) {
-	if (!firstPoint.hasOwnProperty('x') && !firstPoint.hasOwnProperty('y')) {
-		// log(`Setting First Point! ${point.x}, ${point.y}`);
-		firstPoint = {
-			x: point.x,
-			y: point.y,
-		};
-	}
-}
-
 function getNewEndPoint(currentPoint, command) {
 	let returnPoint = {
 		x: currentPoint.x || 0,
@@ -689,8 +677,7 @@ function getNewEndPoint(currentPoint, command) {
 
 	switch (command.type) {
 		case 'Z':
-		case 'z':
-			break;
+			return command.endPoint;
 
 		case 'H':
 			returnPoint.x = command.parameters.at(-1);
