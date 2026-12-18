@@ -80,6 +80,10 @@ function convertCommandsToBezierPaths(commands) {
 		params.forEach((param, i) => (params[i] = roundAndSanitize(param)));
 
 		if (command.type === 'M') {
+			if (currentPath.length) {
+				bezierPaths.push(currentPath);
+				currentPath = [];
+			}
 			currentX = params[0];
 			currentY = params[1];
 		}

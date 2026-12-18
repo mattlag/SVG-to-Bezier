@@ -1,7 +1,14 @@
 function tracePath(target, path) {
 	let last;
 	for (const [start, control1, control2, end] of path) {
-		if (last?.x !== start.x || last?.y !== start.y) target.moveTo(start.x, start.y);
+		if (!last) {
+			target.moveTo(start.x, start.y);
+		} else if (last.x !== start.x || last.y !== start.y) {
+			console.warn(
+				`Discontinuous path: expected (${last.x}, ${last.y}), received (${start.x}, ${start.y})`
+			);
+			target.moveTo(start.x, start.y);
+		}
 		if (!control1 && !control2) {
 			target.lineTo(end.x, end.y);
 		} else {
