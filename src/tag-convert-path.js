@@ -610,16 +610,28 @@ function convertArcs(commands) {
 	commands.forEach((command) => {
 		if (command.type === 'A') {
 			for (let p = 0; p < command.parameters.length; p += 7) {
+				const radiusX = command.parameters[p];
+				const radiusY = command.parameters[p + 1];
+				const endX = command.parameters[p + 5];
+				const endY = command.parameters[p + 6];
+
+				// Keep zero-length lines: round and square stroke caps can make them visible.
+				if (!radiusX || !radiusY || (currentPoint.x === endX && currentPoint.y === endY)) {
+					result.push({ type: 'L', parameters: [endX, endY] });
+					currentPoint = { x: endX, y: endY };
+					continue;
+				}
+
 				convertedBeziers = convertArcToCommandToBezier(
 					currentPoint.x,
 					currentPoint.y,
-					command.parameters[p + 0],
-					command.parameters[p + 1],
+					radiusX,
+					radiusY,
 					command.parameters[p + 2],
 					command.parameters[p + 3],
 					command.parameters[p + 4],
-					command.parameters[p + 5],
-					command.parameters[p + 6],
+					endX,
+					endY,
 					false
 				);
 

@@ -34,11 +34,6 @@ export function convertArcToCommandToBezier(
 	let startPoint = { x: startX, y: startY };
 	let endPoint = { x: endX, y: endY };
 
-	// Short circuit for straight-line edge cases
-	if ((startX === endX && startY === endY) || !radiusX || !radiusY) {
-		return [startPoint.x, startPoint.y, endPoint.x, endPoint.y, endPoint.x, endPoint.y];
-	}
-
 	radiusX = Math.abs(radiusX);
 	radiusY = Math.abs(radiusY);
 
